@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Acesso · Oráculo Virtual</title><link rel="stylesheet" href="/static/style.css"><main style="max-width:36rem;margin:8vh auto;padding:1rem"><section class="panel"><h1 id="title">Acesso à conta</h1><form id="form"><label id="action">O que deseja fazer?<select id="purpose"><option value="reset">Recuperar senha</option><option value="verify">Confirmar e-mail</option></select></label><label id="emailLabel">E-mail<input id="email" type="email" autocomplete="email" required></label><label id="pwLabel" hidden>Nova senha<input id="pw" type="password" minlength="10" maxlength="256" autocomplete="new-password"></label><button id="submit" class="primary">Enviar link</button></form><p role="status" id="status"></p><a href="/#settings">Voltar à minha conta</a></section></main><script>
+const el=id=>document.getElementById(id);
+const params=new URLSearchParams(location.hash.slice(1));
+const purpose=params.has('reset')?'reset':'verify';
+const token=params.get(purpose);
+if(token){
+ history.replaceState(null,'','/conta');
+ el('action').hidden=el('emailLabel').hidden=true;
+ el('email').required=false;
+ el('pwLabel').hidden=false;
+ el('pw').required=true;
+ el('title').textContent=el('submit').textContent=purpose==='reset'?'Definir nova senha':'Confirmar meu e-mail';
+}
+el('form').onsubmit=async event=>{
+ event.preventDefault();el('submit').disabled=true;
+ try{
+  const body=token?{token,purpose,password:el('pw').value}:{email:el('email').value,purpose:el('purpose').value};
+  const res=await fetch(token?'/api/email-complete':'/api/email-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const result=await res.json();el('status').textContent=result.message||result.error;
+  if(res.ok&&token)el('form').hidden=true;
+ }catch{el('status').textContent='Falha na conexão. Tente novamente.'}
+ finally{el('submit').disabled=false;}
+};
+</script></html>

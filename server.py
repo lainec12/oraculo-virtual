@@ -1,5 +1,6 @@
 import os, json, sqlite3, secrets, hashlib, hmac, time, datetime, pathlib, re, mimetypes
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+import account_mail
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
 ROOT=pathlib.Path(__file__).parent; DB=os.environ.get('DB_PATH',str(ROOT/'oraculo.sqlite3'))
@@ -29,6 +30,15 @@ with db() as c:
  c.execute('CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id),expires BIGINT NOT NULL)')
  c.execute('CREATE TABLE IF NOT EXISTS auth_attempts(bucket TEXT PRIMARY KEY,attempts INTEGER NOT NULL,expires BIGINT NOT NULL)')
  c.execute('CREATE INDEX IF NOT EXISTS session_user_idx ON sessions(user_id)')
+ account_mail.initialize(c)
+ c.execute('CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY)')
+ if c.execute("INSERT INTO app_migrations VALUES ('remove-launch-test-fixtures') ON CONFLICT DO NOTHING RETURNING name").fetchone():
+  for email,name in [('teste-1795809328986@example.com','Conta de teste'),('teste-b-1795809328986@example.com','Conta teste B')]:
+   fixture=c.execute('SELECT id FROM users WHERE email=? AND name=?',(email,name)).fetchone()
+   if fixture:
+    for table in ('sessions','email_actions','verified_emails'):
+     c.execute(f'DELETE FROM {table} WHERE user_id=?',(fixture['id'],))
+    c.execute('DELETE FROM users WHERE id=?',(fixture['id'],))
 def limit_auth(c,email):
  now=int(time.time()); bucket=digest(email); end=now+600
  c.execute('DELETE FROM auth_attempts WHERE expires<?',(now,))
@@ -49,6 +59,7 @@ class App(BaseHTTPRequestHandler):
  def cookie(self,t,age):return f'oraculo={t}; Path=/; HttpOnly; SameSite=Strict; Max-Age={age}'+('; Secure' if os.getenv('SECURE_COOKIE')=='1' else '')
  def do_GET(self):
   p=urlsplit(self.path).path
+  if p=='/conta':return self.out(200,(ROOT/'conta.html').read_bytes(),'text/html; charset=utf-8')
   if p=='/health':
    with db() as c:c.execute('SELECT 1')
    return self.out(200,{'ok':True})
@@ -57,6 +68,9 @@ class App(BaseHTTPRequestHandler):
     u=self.user(c); return self.out(200,{'user':{'name':u['name'],'email':u['email']},'data':json.loads(u['data'])} if u else {'user':None})
   f=ROOT/'static'/(p.removeprefix('/static/') if p.startswith('/static/') else 'index.html' if p=='/' else '__missing__')
   if not f.resolve().is_relative_to((ROOT/'static').resolve()) or not f.is_file():return self.out(404,{'error':'Não encontrado'})
+  if f.name=='index.html':
+   page=f.read_text().replace('<p id="authError"', '<a href="/conta">Recuperar senha ou confirmar e-mail</a><p id="authError"')
+   return self.out(200,page.encode(),'text/html; charset=utf-8')
   return self.out(200,f.read_bytes(),mimetypes.guess_type(f)[0] or 'application/octet-stream')
  def do_POST(self):
   try:
@@ -65,6 +79,7 @@ class App(BaseHTTPRequestHandler):
    if n<0 or n>1000000:return self.out(413,{'error':'Dados muito grandes'})
    d=json.loads(self.rfile.read(n) or b'{}'); p=urlsplit(self.path).path
    with db() as c:
+    if p in ('/api/email-request','/api/email-complete'):return account_mail.handle(self,c,p,d,hashpw,limit_auth)
     if p in ('/api/register','/api/login'):
      email=str(d.get('email','')).strip().lower(); pw=str(d.get('password','')); name=str(d.get('name','')).strip()
      if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+',email) or len(email)>254 or len(pw)>256:return self.out(400,{'error':'E-mail ou senha inválidos.'})
@@ -77,6 +92,13 @@ class App(BaseHTTPRequestHandler):
        c.rollback();return self.out(409,{'error':'Não foi possível cadastrar este e-mail.'})
      u=c.execute('SELECT * FROM users WHERE email=?',(email,)).fetchone()
      if not u or not hmac.compare_digest(hashpw(pw,u['salt']),u['pw']):return self.out(401,{'error':'E-mail ou senha incorretos.'})
+     if account_mail.ready() and not c.execute('SELECT user_id FROM verified_emails WHERE user_id=?',(u['id'],)).fetchone():
+      try:account_mail.send(c,u,'verify')
+      except OSError:
+       c.rollback()
+       return self.out(503,{'error':'Falha no envio. Tente novamente.'})
+      c.commit()
+      return self.out(403,{'error':'Confirme seu e-mail pelo link enviado e entre novamente.'})
      c.execute('DELETE FROM auth_attempts WHERE bucket=?',(digest(email),));t=secrets.token_urlsafe(32); c.execute('DELETE FROM sessions WHERE expires<?',(int(time.time()),)); c.execute('INSERT INTO sessions VALUES(?,?,?)',(digest(t),u['id'],int(time.time())+604800)); c.commit(); return self.out(200,{'user':{'name':u['name'],'email':u['email']},'data':json.loads(u['data'])},cookie=self.cookie(t,604800))
     if p=='/api/logout':c.execute('DELETE FROM sessions WHERE token=?',(digest(self.token()),));c.commit();return self.out(200,{},cookie=self.cookie('',0))
     if p=='/api/astro':
