@@ -1,3 +1,4 @@
 pyswisseph==2.10.3.2
 
 psycopg[binary]>=3.2,<4
+google-auth[requests]>=2.40,<3

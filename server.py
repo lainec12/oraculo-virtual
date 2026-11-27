@@ -1,6 +1,7 @@
 import os, json, sqlite3, secrets, hashlib, hmac, time, datetime, pathlib, re, mimetypes
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import account_mail
+import google_login
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
 ROOT=pathlib.Path(__file__).parent; DB=os.environ.get('DB_PATH',str(ROOT/'oraculo.sqlite3'))
@@ -31,6 +32,7 @@ with db() as c:
  c.execute('CREATE TABLE IF NOT EXISTS auth_attempts(bucket TEXT PRIMARY KEY,attempts INTEGER NOT NULL,expires BIGINT NOT NULL)')
  c.execute('CREATE INDEX IF NOT EXISTS session_user_idx ON sessions(user_id)')
  account_mail.initialize(c)
+ google_login.initialize(c)
  c.execute('CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY)')
  if c.execute("INSERT INTO app_migrations VALUES ('remove-launch-test-fixtures') ON CONFLICT DO NOTHING RETURNING name").fetchone():
   for email,name in [('teste-1795809328986@example.com','Conta de teste'),('teste-b-1795809328986@example.com','Conta teste B')]:
@@ -70,7 +72,7 @@ class App(BaseHTTPRequestHandler):
   if not f.resolve().is_relative_to((ROOT/'static').resolve()) or not f.is_file():return self.out(404,{'error':'Não encontrado'})
   if f.name=='index.html':
    page=f.read_text().replace('<p id="authError"', '<a href="/conta">Recuperar senha ou confirmar e-mail</a><p id="authError"')
-   return self.out(200,page.encode(),'text/html; charset=utf-8')
+   return self.out(200,google_login.decorate(page).encode(),'text/html; charset=utf-8')
   return self.out(200,f.read_bytes(),mimetypes.guess_type(f)[0] or 'application/octet-stream')
  def do_POST(self):
   try:
@@ -79,6 +81,7 @@ class App(BaseHTTPRequestHandler):
    if n<0 or n>1000000:return self.out(413,{'error':'Dados muito grandes'})
    d=json.loads(self.rfile.read(n) or b'{}'); p=urlsplit(self.path).path
    with db() as c:
+    if p=='/api/google':return google_login.login(self,c,d,hashpw,digest,limit_auth)
     if p in ('/api/email-request','/api/email-complete'):return account_mail.handle(self,c,p,d,hashpw,limit_auth)
     if p in ('/api/register','/api/login'):
      email=str(d.get('email','')).strip().lower(); pw=str(d.get('password','')); name=str(d.get('name','')).strip()
