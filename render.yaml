@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: oraculo-virtual
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECURE_COOKIE
+        value: "1"
+      - key: REQUIRE_PERSISTENT_DB
+        value: "1"
