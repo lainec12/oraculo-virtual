@@ -10,3 +10,52 @@
 .flash .tarot{width:115px;margin:0 auto 10px}
 
 .shadow-card-original img{filter:none}
+
+/* Lenormand da Primavera — coleção floral independente */
+.len-page{--rose-ink:#4a253c;--rose-muted:#77596b;--rose-line:#dcb5b2;--rose-gold:#ad8055;color:var(--rose-ink)}
+.len-hero{border:1px solid #d6b297;border-radius:20px;padding:25px 28px;margin-bottom:12px;background:linear-gradient(115deg,#fff3e6 0%,#f6dce0 55%,#e9c6d4 100%);box-shadow:0 8px 28px #160a1d44;position:relative;overflow:hidden}
+.len-hero:after{content:'';position:absolute;width:190px;height:190px;right:0;top:0;opacity:.23;background:url('/static/cards/lenormand/primavera-1.webp') 40% 0/600% 100%;mask-image:radial-gradient(ellipse,#000 25%,transparent 72%);pointer-events:none}
+.len-hero h1{font-size:clamp(28px,4vw,44px);color:#70364e;margin:5px 0;font-style:normal}
+.len-page h2,.len-page h3,.len-page h4{color:#713e55}
+.len-kicker{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#9a5d70}
+.len-panel{background:linear-gradient(145deg,#fff9ed,#fbe6ea);color:var(--rose-ink);border:1px solid var(--rose-line);margin-bottom:12px}
+.len-panel .muted,.len-page .muted{color:var(--rose-muted)}
+.len-page input,.len-page select{background:#fffaf4;color:var(--rose-ink);border:1px solid #cfa7af}
+.len-page button{background:#fff4f1;color:#713e55;border:1px solid #d6aeb7}
+.len-page button:hover{background:#efc9d3}
+button.len-primary,.len-page button.len-primary{color:#fff!important;background:linear-gradient(110deg,#a55772,#bd788f)!important;border:1px solid #b47380}
+.len-library{display:grid;grid-template-columns:minmax(220px,32%) minmax(0,1fr);gap:12px}
+.len-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:620px;overflow:auto;padding:5px 2px}
+.len-index-card{display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center;min-width:0;padding:5px!important;font-size:11px!important}
+.len-index-card .len-art{width:100%;max-width:87px;aspect-ratio:2/3}
+.len-index-card span:last-child{overflow-wrap:anywhere}
+.len-index-card.len-chosen{outline:2px solid #b47089;background:#f3cbd4;color:#54283e}
+.len-art{display:block;width:100%;aspect-ratio:2/3;background-size:600% 100%;background-repeat:no-repeat;background-color:#e7c5b7;border-radius:5px}
+.len-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff5e9;color:#783f54;border:1px solid #bc8756;padding:5px;border-radius:8px;box-shadow:0 3px 10px #572c3b26;width:100%;max-width:180px;margin:auto;text-align:center;font-family:Georgia,serif}
+.len-card strong{font-size:clamp(11px,1.3vw,15px);line-height:1.15;overflow-wrap:anywhere}
+.len-number{font-size:11px;color:#8e614e;font-weight:bold}
+.len-detail-main{display:grid;grid-template-columns:minmax(100px,170px) minmax(0,1fr);gap:15px;align-items:start}
+.len-page .block{background:#fff9f4;border-color:#e2bcc2;color:#573247}.len-page .block h4{color:#93546b}
+.len-page .chip{background:#f0d0d8;color:#713e55;border-color:#d4a6b0}
+.len-combo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.len-pair-cards{display:flex;gap:12px;justify-content:center;align-items:center;margin:7px auto 12px}
+.len-pair-cards .len-card{width:100%;max-width:110px;margin:0}
+.len-credit{font-size:12px;color:#e8c8d9;margin:14px 3px}
+.len-spread{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;text-align:center;align-items:start}
+.len-spread-1{grid-template-columns:minmax(100px,180px);justify-content:center}
+.len-spread-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.len-spread-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.len-spread-9{grid-template-columns:repeat(3,minmax(0,1fr));max-width:620px;margin:auto}
+.len-spread-36{grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.len-spread-36 .len-card{padding:3px;gap:2px}
+.len-spread-36 .len-card strong{font-size:10px}
+.len-spread p{font-size:12px;color:#825266;margin:5px 0}
+.len-spread-36 p{font-size:10px;overflow-wrap:anywhere}
+.len-reading-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.len-combinations summary{cursor:pointer;color:#895069;font-weight:bold;background:#f1d5dc;padding:12px;border-radius:8px;margin:10px 0}
+.len-empty{text-align:center}.len-empty .len-card{max-width:125px}
+.history-card .len-art{width:28px;height:42px;flex:0 0 28px}
+.card-inline .len-card{max-width:100px;margin:0;flex-shrink:0}
+.flash .len-card{max-width:115px;margin:auto auto 10px}
+@media(max-width:850px){.len-library{grid-template-columns:1fr}.len-index{grid-template-columns:repeat(6,minmax(0,1fr));max-height:350px}.len-spread-36{grid-template-columns:repeat(9,minmax(50px,1fr));overflow:auto}.len-combo,.len-reading-detail{grid-template-columns:1fr}}
+@media(max-width:540px){.len-hero{padding:18px 15px}.len-index{grid-template-columns:repeat(4,minmax(0,1fr))}.len-detail-main{grid-template-columns:1fr}.len-detail-main>.len-card{max-width:150px}.len-spread-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
