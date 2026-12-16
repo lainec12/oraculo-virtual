@@ -103,3 +103,14 @@ button.len-primary,.len-page button.len-primary{color:#fff!important;background:
 }
 
 .diary-grid .cal-day{min-height:48px}.diary-has-record{border-color:#f0c99d!important;background:#623d6c!important}
+
+
+/* Arte exclusiva para o painel de ferramentas. */
+.extra-tile{min-height:112px;gap:16px;transition:border-color .2s,box-shadow .2s,transform .2s,background .2s}
+.extra-art{width:86px;height:86px;overflow:hidden;position:relative;border-radius:14px;border-color:#c9a37a;background:#21132b;box-shadow:0 3px 12px #10061d66}
+.extra-art:after{content:"";position:absolute;inset:0;background-image:url('/static/tool-art.webp');background-size:500% 200%;background-position:var(--art-x) var(--art-y);background-repeat:no-repeat;transition:filter .2s}
+.extra-tile:hover{border-color:#f2c591;box-shadow:0 4px 22px #b089bd36;background:linear-gradient(135deg,#56305f,#35203c)}
+.extra-tile:hover .extra-art:after{filter:brightness(1.13)}
+.extra-tile>span:nth-child(2){min-width:0}
+@media(max-width:720px){.extra-tile{min-height:98px;gap:12px;padding:11px}.extra-art{width:68px;height:68px;border-radius:11px}}
+@media(prefers-reduced-motion:reduce){.extra-tile,.extra-art:after{transition:none}}
