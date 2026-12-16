@@ -114,3 +114,14 @@ button.len-primary,.len-page button.len-primary{color:#fff!important;background:
 .extra-tile>span:nth-child(2){min-width:0}
 @media(max-width:720px){.extra-tile{min-height:98px;gap:12px;padding:11px}.extra-art{width:68px;height:68px;border-radius:11px}}
 @media(prefers-reduced-motion:reduce){.extra-tile,.extra-art:after{transition:none}}
+
+/* Galeria: cada título aparece diretamente abaixo da sua ilustração. */
+.extra-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+.extra-tile{flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:16px 12px 18px;text-align:center;min-height:0;height:100%}
+.extra-art{width:min(100%,160px);height:auto;aspect-ratio:1;border-radius:14px}
+.extra-tile>span:nth-child(2){display:block;width:100%}
+.extra-tile strong{font-size:20px;line-height:1.22;overflow-wrap:anywhere}
+.extra-tile small{margin-top:7px;font-size:13px;line-height:1.45}
+@media(min-width:1400px){.extra-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:720px){.extra-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.extra-tile{padding:12px 9px 14px;gap:10px}.extra-art{width:min(100%,128px);height:auto}.extra-tile strong{font-size:17px}.extra-tile small{font-size:12px}}
+@media(max-width:345px){.extra-grid{grid-template-columns:1fr}}

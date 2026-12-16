@@ -12,7 +12,7 @@ const extraTools=[
  ['quiz','Quiz dos baralhos','Pratique o reconhecimento das cartas e seus significados.','✎']
 ];
 const extraHeader=(title,subtitle)=>hero(title,subtitle)+`<div class="row extra-nav">${btn('← Todas as ferramentas',"go('tools')")}${btn('Início',"go('home')")}</div>`;
-function toolsPage(){return extraHeader('Seu universo de oráculos','Explore ferramentas de estudo, reflexão e astrologia.')+`<div class="extra-grid">${extraTools.map(([id,title,desc,icon],i)=>`<button class="extra-tile" onclick="go('${id}')"><span class="extra-symbol extra-art" aria-hidden="true" style="--art-x:${i%5*25}%;--art-y:${Math.floor(i/5)*100}%"><span>${icon}</span></span><span><strong>${title}</strong><small>${desc}</small></span><span class="extra-arrow">›</span></button>`).join('')}</div>`}
+function toolsPage(){return extraHeader('Seu universo de oráculos','Explore ferramentas de estudo, reflexão e astrologia.')+`<div class="extra-grid">${extraTools.map(([id,title,desc,icon],i)=>`<button class="extra-tile" onclick="go('${id}')"><span class="extra-symbol extra-art" aria-hidden="true" style="--art-x:${i%5*25}%;--art-y:${Math.floor(i/5)*100}%"><span>${icon}</span></span><span><strong>${title}</strong><small>${desc}</small></span></button>`).join('')}</div>`}
 const todayISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 const fmtDate=s=>s?new Date(s+'T12:00:00').toLocaleDateString('pt-BR'):'';
 const fmtTime=s=>new Date(s).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'});
