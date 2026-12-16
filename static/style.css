@@ -59,3 +59,5 @@ button.len-primary,.len-page button.len-primary{color:#fff!important;background:
 .flash .len-card{max-width:115px;margin:auto auto 10px}
 @media(max-width:850px){.len-library{grid-template-columns:1fr}.len-index{grid-template-columns:repeat(6,minmax(0,1fr));max-height:350px}.len-spread-36{grid-template-columns:repeat(9,minmax(50px,1fr));overflow:auto}.len-combo,.len-reading-detail{grid-template-columns:1fr}}
 @media(max-width:540px){.len-hero{padding:18px 15px}.len-index{grid-template-columns:repeat(4,minmax(0,1fr))}.len-detail-main{grid-template-columns:1fr}.len-detail-main>.len-card{max-width:150px}.len-spread-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.len-page label{color:#713e55;font-weight:600}
