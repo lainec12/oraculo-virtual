@@ -104,6 +104,13 @@ class App(BaseHTTPRequestHandler):
       return self.out(403,{'error':'Confirme seu e-mail pelo link enviado e entre novamente.'})
      c.execute('DELETE FROM auth_attempts WHERE bucket=?',(digest(email),));t=secrets.token_urlsafe(32); c.execute('DELETE FROM sessions WHERE expires<?',(int(time.time()),)); c.execute('INSERT INTO sessions VALUES(?,?,?)',(digest(t),u['id'],int(time.time())+604800)); c.commit(); return self.out(200,{'user':{'name':u['name'],'email':u['email']},'data':json.loads(u['data'])},cookie=self.cookie(t,604800))
     if p=='/api/logout':c.execute('DELETE FROM sessions WHERE token=?',(digest(self.token()),));c.commit();return self.out(200,{},cookie=self.cookie('',0))
+    if p in ('/api/solar-return','/api/astro-calendar','/api/astro-period'):
+     try:
+      import astro_extra
+      return self.out(200,astro_extra.handle(p,d))
+     except ImportError:return self.out(503,{'error':'Efemérides indisponíveis no servidor.'})
+     except (ValueError,KeyError,TypeError,OverflowError) as e:return self.out(400,{'error':str(e)})
+     except Exception:return self.out(503,{'error':'Não foi possível calcular as efemérides para esta data.'})
     if p=='/api/astro':
      try:
       import swisseph as swe

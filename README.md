@@ -18,3 +18,6 @@ O pacote contém um Blueprint para um serviço web de teste gratuito, com banco 
 
 ## Lenormand da Primavera
 Coleção independente de 36 símbolos tradicionais, ilustrações florais originais geradas para o projeto (não são reproduções do baralho comercial Primavera Rosa). Biblioteca, combinação de pares, tiragens de 1/3/5/9/36 cartas (Mesa Real 4 × 9), interpretações temáticas e histórico integrado. As interpretações são autorais e simbólicas. Referência de ordem e símbolos: https://petitlenormand.com/eng/cartomancy/.
+
+## Ferramentas adicionais
+A área Mais ferramentas reúne Oráculo Pessoal, pêndulo aleatório, 24 runas, diário de sonhos privado, sinastria, calendário astronômico, retorno solar, numerologia, horóscopo e quiz. Tarot e Lenormand permitem seleção manual sem repetição, animações e exportação pela opção Salvar como PDF no navegador. As leituras usam regras temáticas autorais, não um serviço externo de IA. O calendário e retorno solar exigem Swiss Ephemeris e usam longitude tropical geocêntrica; horas dos eventos no fuso local, dias do calendário em UTC. A sinastria calcula aspectos em longitude e, se informadas coordenadas, ascendente e MC. O diário dos sonhos faz reconhecimento de palavras e temas, sem diagnóstico. Novos campos são armazenados no JSON da própria conta; nenhuma migração destrutiva.
